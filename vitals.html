@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V-Tohnna Health Pro</title>
+
+<style>
+:root {
+  --bg: #f0f2f5;
+  --card: #fff;
+  --text: #333;
+  --accent: #4facfe;
+  --input: #fff;
+}
+
+[data-theme="dark"] {
+  --bg: #121212;
+  --card: #1e1e1e;
+  --text: #e0e0e0;
+  --accent: #00f2fe;
+  --input: #2d2d2d;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.container {
+  background: var(--card);
+  padding: 25px;
+  border-radius: 20px;
+  width: 340px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dark-btn {
+  font-size: 20px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Toggle Switch */
+.unit-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.switch {
+  position: relative;
+  width: 50px;
+  height: 25px;
+}
+
+.switch input {
+  display: none;
+}
+
+.slider {
+  position: absolute;
+  background: #ccc;
+  border-radius: 25px;
+  top: 0; left: 0; right: 0; bottom: 0;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.slider:before {
+  content: "";
+  position: absolute;
+  height: 19px;
+  width: 19px;
+  left: 3px;
+  bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+input:checked + .slider {
+  background: var(--accent);
+}
+
+input:checked + .slider:before {
+  transform: translateX(24px);
+}
+
+input {
+  width: 85%;
+  padding: 10px;
+  margin: 6px 0;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  background: var(--input);
+  color: var(--text);
+}
+
+button.calc {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px;
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.result {
+  margin-top: 15px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.score {
+  margin-top: 5px;
+}
+
+.bar {
+  height: 10px;
+  background: #ddd;
+  border-radius: 10px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(to right, red, orange, yellow, green);
+  transition: 0.4s;
+}
+
+.details {
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: left;
+  white-space: pre-line;
+}
+</style>
+</head>
+
+<body data-theme="light">
+
+<div class="container">
+
+  <div class="header">
+    <h2>Health Pro</h2>
+    <button class="dark-btn" onclick="toggleDark()" id="themeBtn">🌙</button>
+  </div>
+
+  <!-- Temperature Toggle -->
+  <div class="unit-toggle">
+    <span>°C</span>
+    <label class="switch">
+      <input type="checkbox" id="tempToggle" onchange="toggleTempUnit()">
+      <span class="slider"></span>
+    </label>
+    <span>°F</span>
+  </div>
+
+  <input type="number" id="temp" placeholder="Temperature (°C)">
+  <input type="number" id="pulse" placeholder="Pulse (bpm)">
+  <input type="number" id="resp" placeholder="Respiration (breaths/min)">
+  <input type="number" id="sys" placeholder="Systolic BP">
+  <input type="number" id="dia" placeholder="Diastolic BP">
+
+  <button class="calc" onclick="checkHealth()">Analyze</button>
+
+  <div class="result" id="result">--</div>
+  <div class="score" id="scoreText"></div>
+
+  <div class="bar">
+    <div class="fill" id="scoreBar"></div>
+  </div>
+
+  <div class="details" id="details"></div>
+
+</div>
+
+<script>
+let isCelsius = true;
+
+// Load theme
+document.body.setAttribute("data-theme", localStorage.getItem("theme") || "light");
+
+function toggleTempUnit() {
+  const toggle = document.getElementById("tempToggle");
+  isCelsius = !toggle.checked;
+
+  document.getElementById("temp").placeholder =
+    isCelsius ? "Temperature (°C)" : "Temperature (°F)";
+}
+
+function toggleDark() {
+  const body = document.body;
+  const btn = document.getElementById("themeBtn");
+
+  if (body.getAttribute("data-theme") === "dark") {
+    body.setAttribute("data-theme", "light");
+    btn.innerText = "🌙";
+    localStorage.setItem("theme", "light");
+  } else {
+    body.setAttribute("data-theme", "dark");
+    btn.innerText = "☀️";
+    localStorage.setItem("theme", "dark");
+  }
+}
+
+function checkHealth() {
+
+  let tempVal = document.getElementById("temp").value;
+  let pulseVal = document.getElementById("pulse").value;
+  let respVal = document.getElementById("resp").value;
+  let sysVal = document.getElementById("sys").value;
+  let diaVal = document.getElementById("dia").value;
+
+  let score = 0;
+  let maxScore = 0;
+  let details = "";
+
+  // Temperature
+  if (tempVal !== "") {
+    let t = parseFloat(tempVal);
+    if (!isCelsius) t = (t - 32) * 5/9;
+
+    maxScore += 20;
+    if (t >= 36 && t <= 37.5) {
+      score += 20;
+      details += "🌡️ Temperature normal\n";
+    } else {
+      details += "🌡️ Temperature abnormal\n";
+    }
+  }
+
+  // Pulse
+  if (pulseVal !== "") {
+    let p = parseInt(pulseVal);
+    maxScore += 20;
+
+    if (p >= 60 && p <= 100) {
+      score += 20;
+      details += "❤️ Pulse normal\n";
+    } else {
+      details += "❤️ Pulse abnormal\n";
+    }
+  }
+
+  // Respiration
+  if (respVal !== "") {
+    let r = parseInt(respVal);
+    maxScore += 20;
+
+    if (r >= 12 && r <= 20) {
+      score += 20;
+      details += "🫁 Respiration normal\n";
+    } else {
+      details += "🫁 Respiration abnormal\n";
+    }
+  }
+
+  // Blood Pressure
+  if (sysVal !== "" && diaVal !== "") {
+    let s = parseInt(sysVal);
+    let d = parseInt(diaVal);
+
+    maxScore += 40;
+
+    if (s < 130 && d < 80) {
+      score += 40;
+      details += "🩸 BP normal\n";
+    } else if (s < 140 && d < 90) {
+      score += 20;
+      details += "🩸 BP slightly high\n";
+    } else {
+      details += "🩸 High BP\n";
+    }
+  }
+
+  if (maxScore === 0) {
+    alert("Enter at least one value");
+    return;
+  }
+
+  let finalScore = Math.round((score / maxScore) * 100);
+
+  let status = "";
+  if (finalScore >= 80) status = "✅ Healthy";
+  else if (finalScore >= 50) status = "⚠️ Moderate";
+  else status = "🚨 Critical";
+
+  document.getElementById("result").innerText = status;
+  document.getElementById("scoreText").innerText = "Health Score: " + finalScore;
+
+  let detailsBox = document.getElementById("details");
+  detailsBox.innerText = details;
+
+  document.getElementById("scoreBar").style.width = finalScore + "%";
+
+  // ✅ SAVE HISTORY
+  let history = JSON.parse(localStorage.getItem("vitalsHistory")) || [];
+
+  history.push({
+    score: finalScore,
+    status: status,
+    date: new Date().toLocaleString()
+  });
+
+  localStorage.setItem("vitalsHistory", JSON.stringify(history));
+}
+
+// Enter key
+document.addEventListener("keypress", e => {
+  if (e.key === "Enter") checkHealth();
+});
+</script>
+
+</body>
+</html>

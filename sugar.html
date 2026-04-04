@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Sugar Analyzer</title>
+
+<style>
+:root {
+  --bg: #f0f2f5;
+  --card: #fff;
+  --text: #333;
+  --accent: #4facfe;
+  --input: #fff;
+}
+
+[data-theme="dark"] {
+  --bg: #121212;
+  --card: #1e1e1e;
+  --text: #e0e0e0;
+  --accent: #00f2fe;
+  --input: #2d2d2d;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.container {
+  background: var(--card);
+  padding: 25px;
+  border-radius: 20px;
+  width: 340px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dark-btn {
+  font-size: 20px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Gender buttons */
+.gender {
+  display: flex;
+  justify-content: space-around;
+  margin: 10px 0;
+}
+
+.gender button {
+  padding: 6px 15px;
+  border-radius: 20px;
+  border: 2px solid var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+
+.gender button.active {
+  background: var(--accent);
+  color: white;
+}
+
+/* Toggle */
+.unit-toggle {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.switch {
+  position: relative;
+  width: 50px;
+  height: 25px;
+}
+
+.switch input { display: none; }
+
+.slider {
+  position: absolute;
+  background: #ccc;
+  border-radius: 25px;
+  top: 0; bottom: 0; left: 0; right: 0;
+  cursor: pointer;
+}
+
+.slider:before {
+  content: "";
+  position: absolute;
+  height: 19px;
+  width: 19px;
+  left: 3px;
+  bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+input:checked + .slider {
+  background: var(--accent);
+}
+
+input:checked + .slider:before {
+  transform: translateX(24px);
+}
+
+input {
+  width: 85%;
+  padding: 10px;
+  margin: 6px 0;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  background: var(--input);
+  color: var(--text);
+}
+
+button.calc {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px;
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.result {
+  margin-top: 15px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.details {
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: left;
+}
+</style>
+</head>
+
+<body data-theme="light">
+
+<div class="container">
+
+  <div class="header">
+    <h2>Sugar Analyzer</h2>
+    <button class="dark-btn" onclick="toggleDark()" id="themeBtn">🌙</button>
+  </div>
+
+  <!-- Age -->
+  <input type="number" id="age" placeholder="Age">
+
+  <!-- Gender -->
+  <div class="gender">
+    <button onclick="setGender(this)" class="active">Male</button>
+    <button onclick="setGender(this)">Female</button>
+  </div>
+
+  <!-- Type -->
+  <div class="unit-toggle">
+    <span>Fasting</span>
+    <label class="switch">
+      <input type="checkbox" id="typeToggle">
+      <span class="slider"></span>
+    </label>
+    <span>After Meal</span>
+  </div>
+
+  <input type="number" id="sugar" placeholder="Blood Sugar (mg/dL)">
+
+  <button class="calc" onclick="analyzeSugar()">Analyze</button>
+
+  <div class="result" id="result">--</div>
+  <div class="details" id="details"></div>
+
+</div>
+
+<script>
+let gender = "Male";
+
+function setGender(btn) {
+  document.querySelectorAll(".gender button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  gender = btn.innerText;
+}
+
+function toggleDark() {
+  const body = document.body;
+  const btn = document.getElementById("themeBtn");
+
+  if (body.getAttribute("data-theme") === "dark") {
+    body.setAttribute("data-theme", "light");
+    btn.innerText = "🌙";
+    localStorage.setItem("theme", "light");
+  } else {
+    body.setAttribute("data-theme", "dark");
+    btn.innerText = "☀️";
+    localStorage.setItem("theme", "dark");
+  }
+}
+
+// Load theme
+document.body.setAttribute("data-theme", localStorage.getItem("theme") || "light");
+
+function analyzeSugar() {
+  let age = parseInt(document.getElementById("age").value);
+  let sugar = parseInt(document.getElementById("sugar").value);
+  let fasting = !document.getElementById("typeToggle").checked;
+
+  if (isNaN(age) || age <= 0 || isNaN(sugar) || sugar <= 0) {
+    alert("Enter valid age and sugar level!");
+    return;
+  }
+
+  let result = "";
+  let details = "";
+
+  // Sugar logic
+  if (fasting) {
+  if (sugar >= 70 && sugar <= 99) result = "✅ Normal";
+  else if (sugar >= 100 && sugar <= 125) result = "⚠️ Prediabetes";
+  else if (sugar >= 126) result = "🚨 Diabetes";
+}
+else {
+    if (sugar < 140) result = "✅ Normal";
+    else if (sugar < 200) result = "⚠️ Prediabetes";
+    else result = "🚨 Diabetes";
+  }
+
+  // Extra insights
+  if (age > 45 && sugar > 110) {
+    details += "⚠️ Age risk factor (45+)\n";
+  }
+
+  if (gender === "Female" && sugar > 110) {
+    details += "⚠️ Monitor sugar regularly\n";
+  }
+
+  details += "Age: " + age + "\n";
+  details += "Gender: " + gender;
+
+  document.getElementById("result").innerText = result;
+  document.getElementById("details").innerText = details;
+
+  // ✅ SAVE HISTORY
+  let history = JSON.parse(localStorage.getItem("sugarHistory")) || [];
+
+  history.push({
+    sugar: sugar,
+    result: result,
+    age: age,
+    gender: gender,
+    fasting: fasting ? "Fasting" : "After Meal",
+    date: new Date().toLocaleString()
+  });
+
+  localStorage.setItem("sugarHistory", JSON.stringify(history));
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>V-Tohnna BMI Pro</title>  <style>  
+:root {  
+  --bg-color: #f0f2f5;  
+  --card-bg: #ffffff;  
+  --text-color: #333;  
+  --accent-color: #4facfe;  
+  --input-bg: #fff;  
+  --shadow: 0 10px 25px rgba(0,0,0,0.1);  
+}  
+  
+[data-theme="dark"] {  
+  --bg-color: #121212;  
+  --card-bg: #1e1e1e;  
+  --text-color: #e0e0e0;  
+  --accent-color: #00f2fe;  
+  --input-bg: #2d2d2d;  
+  --shadow: 0 10px 25px rgba(0,0,0,0.5);  
+}  
+  
+body {  
+  font-family: 'Segoe UI', sans-serif;  
+  background: var(--bg-color);  
+  color: var(--text-color);  
+  display: flex;  
+  flex-direction: column;  
+  align-items: center;  
+  justify-content: center;  
+  height: 100vh;  
+  margin: 0;  
+  transition: 0.3s;  
+}  
+  
+.container {  
+  background: var(--card-bg);  
+  padding: 30px;  
+  border-radius: 20px;  
+  box-shadow: var(--shadow);  
+  width: 350px;  
+  text-align: center;  
+}  
+  
+/* Header row */  
+.header {  
+  display: flex;  
+  justify-content: space-between;  
+  align-items: center;  
+}  
+  
+h2 { margin: 0; }  
+  
+/* Dark mode button */  
+.dark-mode-toggle {  
+  font-size: 20px;  
+  border: none;  
+  background: transparent;  
+  cursor: pointer;  
+}  
+  
+/* Gender */  
+.gender-selection {  
+  display: flex;  
+  justify-content: space-around;  
+  margin: 20px 0;  
+}  
+  
+.gender-btn {  
+  padding: 8px 20px;  
+  border: 2px solid var(--accent-color);  
+  border-radius: 20px;  
+  cursor: pointer;  
+  background: transparent;  
+}  
+  
+.gender-btn.active {  
+  background: var(--accent-color);  
+  color: white;  
+}  
+  
+/* Toggle switch */  
+.unit-toggle {  
+  display: flex;  
+  align-items: center;  
+  justify-content: center;  
+  gap: 10px;  
+  margin-bottom: 15px;  
+}  
+  
+.switch {  
+  position: relative;  
+  width: 50px;  
+  height: 25px;  
+}  
+  
+.switch input {  
+  display: none;  
+}  
+  
+.slider {  
+  position: absolute;  
+  background: #ccc;  
+  border-radius: 25px;  
+  top: 0; left: 0; right: 0; bottom: 0;  
+  cursor: pointer;  
+  transition: 0.3s;  
+}  
+  
+.slider:before {  
+  content: "";  
+  position: absolute;  
+  height: 19px;  
+  width: 19px;  
+  left: 3px;  
+  bottom: 3px;  
+  background: white;  
+  border-radius: 50%;  
+  transition: 0.3s;  
+}  
+  
+input:checked + .slider {  
+  background: var(--accent-color);  
+}  
+  
+input:checked + .slider:before {  
+  transform: translateX(24px);  
+}  
+  
+/* Inputs */  
+input[type="number"] {  
+  width: 85%;  
+  padding: 12px;  
+  margin: 8px 0;  
+  border-radius: 10px;  
+  border: 1px solid #ccc;  
+  background: var(--input-bg);  
+  color: var(--text-color);  
+}  
+  
+/* Button */  
+.calc-btn {  
+  background: var(--accent-color);  
+  color: white;  
+  border: none;  
+  padding: 12px;  
+  width: 100%;  
+  border-radius: 10px;  
+  font-weight: bold;  
+  cursor: pointer;  
+  margin-top: 10px;  
+}  
+  
+/* BMI bar */  
+.viz-container {  
+  height: 10px;  
+  width: 100%;  
+  background: linear-gradient(to right, #3498db, #2ecc71, #f1c40f, #e67e22, #e74c3c);  
+  border-radius: 5px;  
+  margin: 25px 0;  
+  position: relative;  
+}  
+  
+.marker {  
+  position: absolute;  
+  top: -10px;  
+  width: 4px;  
+  height: 30px;  
+  background: var(--text-color);  
+  transform: translateX(-50%);  
+  left: 0%;  
+  transition: 0.4s;  
+}  
+  
+.result {  
+  font-size: 26px;  
+  font-weight: bold;  
+}  
+  
+.category {  
+  font-size: 18px;  
+}  
+  
+footer {  
+  margin-top: 20px;  
+  font-size: 0.8rem;  
+  opacity: 0.6;  
+}  
+</style>  </head>  <body data-theme="light">  <div class="container">    <div class="header">  
+    <h2>BMI Pro</h2>  
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()" id="themeBtn">🌙</button>  
+  </div>    <div class="gender-selection">  
+    <button class="gender-btn active" onclick="setGender(this)">Male</button>  
+    <button class="gender-btn" onclick="setGender(this)">Female</button>  
+  </div>    <div class="unit-toggle">  
+    <span>Metric</span>  
+    <label class="switch">  
+      <input type="checkbox" id="unitToggle" onchange="toggleUnits()">  
+      <span class="slider"></span>  
+    </label>  
+    <span>Imperial</span>  
+  </div>    <input type="number" id="height" placeholder="Height (cm)" min="1">  
+  <input type="number" id="weight" placeholder="Weight (kg)" min="1">  <button class="calc-btn" onclick="calculateBMI()">Calculate BMI</button>
+
+  <div class="viz-container">  
+    <div class="marker" id="marker"></div>  
+  </div>    <div class="result" id="bmiResult">--</div>  
+  <div class="category" id="bmiCategory">Enter details</div>  </div>  <footer>© V-Tohnna Product 2026</footer>  
+  <script>
+let history = JSON.parse(localStorage.getItem("bmiHistory")) || [];
+let isMetric = true;
+
+// DOM elements
+const heightInput = document.getElementById("height");
+const weightInput = document.getElementById("weight");
+const bmiResult = document.getElementById("bmiResult");
+const bmiCategory = document.getElementById("bmiCategory");
+const marker = document.getElementById("marker");
+
+// --- Gender selection ---
+function setGender(btn) {
+  document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// --- Unit toggle ---
+function toggleUnits() {
+  const toggle = document.getElementById("unitToggle");
+  isMetric = !toggle.checked; // Metric if checked false
+
+  heightInput.placeholder = isMetric ? "Height (cm)" : "Height (inches)";
+  weightInput.placeholder = isMetric ? "Weight (kg)" : "Weight (lbs)";
+}
+
+// --- Dark mode toggle ---
+function toggleDarkMode() {
+  const body = document.body;
+  const btn = document.getElementById("themeBtn");
+
+  if (body.getAttribute("data-theme") === "dark") {
+    body.setAttribute("data-theme", "light");
+    btn.innerText = "🌙";
+  } else {
+    body.setAttribute("data-theme", "dark");
+    btn.innerText = "☀️";
+  }
+}
+
+// --- Calculate BMI ---
+function calculateBMI() {
+  let h = parseFloat(heightInput.value);
+  let w = parseFloat(weightInput.value);
+
+  if (!h || !w || h <= 0 || w <= 0) {
+    alert("Enter valid height and weight!");
+    return;
+  }
+
+  // BMI calculation
+  let bmi = isMetric ? w / ((h / 100) ** 2) : (w / (h ** 2)) * 703;
+  bmi = parseFloat(bmi.toFixed(1));
+  bmiResult.innerText = bmi;
+
+  // Marker position on gradient (BMI 15 to 40)
+  let percent = ((bmi - 15) / 25) * 100;
+  percent = Math.max(0, Math.min(100, percent));
+  marker.style.left = percent + "%";
+
+  // BMI Category
+  let category = "";
+  if (bmi < 18.5) category = "Underweight";
+  else if (bmi < 25) category = "Healthy";
+  else if (bmi < 30) category = "Overweight";
+  else category = "Obese";
+  bmiCategory.innerText = category;
+
+  // Save to local storage
+  history.push({
+    bmi: bmi,
+    category: category,
+    gender: document.querySelector(".gender-btn.active").innerText,
+    unit: isMetric ? "Metric" : "Imperial",
+    date: new Date().toLocaleString()
+  });
+  localStorage.setItem("bmiHistory", JSON.stringify(history));
+}
+
+// --- Enter key support ---
+document.addEventListener("keypress", function(e) {
+  if (e.key === "Enter") calculateBMI();
+});
+</script>  </body>  
+</html>  
+See this 

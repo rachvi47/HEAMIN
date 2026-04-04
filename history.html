@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health History</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root {
+  --bg: #f0f2f5;
+  --card: #fff;
+  --text: #333;
+  --accent: #4facfe;
+}
+
+[data-theme="dark"] {
+  --bg: #121212;
+  --card: #1e1e1e;
+  --text: #e0e0e0;
+  --accent: #00f2fe;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dark-btn {
+  font-size: 20px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.card {
+  background: var(--card);
+  padding: 15px;
+  border-radius: 15px;
+  margin: 15px 0;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.good { color: #2ecc71; }
+.bad { color: #e74c3c; }
+
+button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 5px;
+}
+
+.delete-btn {
+  background: #e74c3c;
+  color: white;
+}
+
+.export-btn {
+  background: #2ecc71;
+  color: white;
+}
+
+.back-btn {
+  display: inline-block;
+  margin-bottom: 10px;
+  text-decoration: none;
+  background: var(--accent);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<a href="index.html" class="back-btn">⬅ Back</a>
+
+<div class="header">
+  <h2>Health History</h2>
+  <button class="dark-btn" onclick="toggleDark()" id="themeBtn">🌙</button>
+</div>
+
+<div id="history"></div>
+
+<script>
+
+// ===== THEME =====
+document.body.setAttribute("data-theme", localStorage.getItem("theme") || "light");
+
+function toggleDark() {
+  const body = document.body;
+  const btn = document.getElementById("themeBtn");
+
+  if (body.getAttribute("data-theme") === "dark") {
+    body.setAttribute("data-theme", "light");
+    btn.innerText = "🌙";
+    localStorage.setItem("theme", "light");
+  } else {
+    body.setAttribute("data-theme", "dark");
+    btn.innerText = "☀️";
+    localStorage.setItem("theme", "dark");
+  }
+}
+
+// ===== LOAD HISTORY =====
+function loadHistory() {
+  let container = document.getElementById("history");
+
+  let bmi = JSON.parse(localStorage.getItem("bmiHistory")) || [];
+  let vitals = JSON.parse(localStorage.getItem("vitalsHistory")) || [];
+  let sugar = JSON.parse(localStorage.getItem("sugarHistory")) || [];
+  let eyes = JSON.parse(localStorage.getItem("eyeHistory")) || [];
+
+  container.innerHTML = "";
+
+  // BMI
+  if (bmi.length >= 1) {
+    let last = bmi[bmi.length - 1];
+    let prev = bmi[bmi.length - 2] || last;
+    let change = last.bmi - prev.bmi;
+
+    container.innerHTML += `
+    <div class="card">
+      <h3>BMI</h3>
+      Latest: ${last.bmi} <br>
+      Previous: ${prev.bmi} <br>
+      Change: <span class="${change < 0 ? 'good':'bad'}">${change.toFixed(1)}</span>
+      <br><br>
+      <button class="delete-btn" onclick="clearBMI()">Delete BMI</button>
+    </div>`;
+  }
+
+  // Vitals
+  if (vitals.length >= 1) {
+    let last = vitals[vitals.length - 1];
+    let prev = vitals[vitals.length - 2] || last;
+    let change = last.score - prev.score;
+
+    container.innerHTML += `
+    <div class="card">
+      <h3>Vitals</h3>
+      Score: ${last.score} <br>
+      Previous: ${prev.score} <br>
+      Change: <span class="${change > 0 ? 'good':'bad'}">${change}</span>
+      <br><br>
+      <button class="delete-btn" onclick="clearVitals()">Delete Vitals</button>
+    </div>`;
+  }
+
+  // Sugar
+  if (sugar.length >= 1) {
+    let last = sugar[sugar.length - 1];
+    let prev = sugar[sugar.length - 2] || last;
+    let change = last.sugar - prev.sugar;
+
+    container.innerHTML += `
+    <div class="card">
+      <h3>Sugar</h3>
+      Latest: ${last.sugar} <br>
+      Previous: ${prev.sugar} <br>
+      Change: <span class="${change < 0 ? 'good':'bad'}">${change}</span>
+      <br><br>
+      <button class="delete-btn" onclick="clearSugar()">Delete Sugar</button>
+    </div>`;
+  }
+
+  // Eye Sight
+  if (eyes.length >= 1) {
+    let last = eyes[eyes.length - 1];
+
+    container.innerHTML += `
+    <div class="card">
+      <h3>Eye Sight</h3>
+      Left: ${last.left} <br>
+      Right: ${last.right} <br>
+      Avg Power: ${last.avg} <br>
+      Type: ${last.result} <br>
+      Severity: ${last.severity} <br>
+      Date: ${last.date}
+      <br><br>
+      <button class="delete-btn" onclick="clearEyes()">Delete Eye History</button>
+    </div>`;
+  }
+
+  // ACTION BUTTONS
+  if (bmi.length || vitals.length || sugar.length || eyes.length) {
+    container.innerHTML += `
+    <div class="card">
+      <button class="delete-btn" onclick="clearAll()">🗑 Delete ALL</button>
+      <button class="export-btn" onclick="exportPDF()">📄 Export PDF</button>
+    </div>`;
+  } else {
+    container.innerHTML = "<p>No history available</p>";
+  }
+}
+
+// ===== DELETE FUNCTIONS =====
+function clearBMI() {
+  if (confirm("Delete BMI history?")) {
+    localStorage.removeItem("bmiHistory");
+    loadHistory();
+  }
+}
+
+function clearVitals() {
+  if (confirm("Delete Vitals history?")) {
+    localStorage.removeItem("vitalsHistory");
+    loadHistory();
+  }
+}
+
+function clearSugar() {
+  if (confirm("Delete Sugar history?")) {
+    localStorage.removeItem("sugarHistory");
+    loadHistory();
+  }
+}
+
+function clearEyes() {
+  if (confirm("Delete Eye history?")) {
+    localStorage.removeItem("eyeHistory");
+    loadHistory();
+  }
+}
+
+function clearAll() {
+  if (confirm("Delete ALL history?")) {
+    localStorage.removeItem("bmiHistory");
+    localStorage.removeItem("vitalsHistory");
+    localStorage.removeItem("sugarHistory");
+    localStorage.removeItem("eyeHistory");
+    loadHistory();
+  }
+}
+
+// ===== EXPORT PDF =====
+async function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  let bmi = JSON.parse(localStorage.getItem("bmiHistory")) || [];
+  let vitals = JSON.parse(localStorage.getItem("vitalsHistory")) || [];
+  let sugar = JSON.parse(localStorage.getItem("sugarHistory")) || [];
+  let eyes = JSON.parse(localStorage.getItem("eyeHistory")) || [];
+
+  let y = 10;
+
+  doc.setFontSize(18);
+  doc.text("HEAMIN Health Report", 20, y);
+  y += 10;
+
+  doc.setFontSize(12);
+
+  if (bmi.length >= 1) {
+    let last = bmi[bmi.length - 1];
+    doc.text(`BMI: ${last.bmi} (${last.category})`, 20, y);
+    y += 8;
+  }
+
+  if (vitals.length >= 1) {
+    let last = vitals[vitals.length - 1];
+    doc.text(`Vitals Score: ${last.score} (${last.status})`, 20, y);
+    y += 8;
+  }
+
+  if (sugar.length >= 1) {
+    let last = sugar[sugar.length - 1];
+    doc.text(`Sugar: ${last.sugar} (${last.result})`, 20, y);
+    y += 8;
+  }
+
+  if (eyes.length >= 1) {
+    let last = eyes[eyes.length - 1];
+    doc.text(`Eye: ${last.result} (${last.avg})`, 20, y);
+    y += 8;
+    doc.text(`Date: ${last.date}`, 20, y);
+    y += 8;
+  }
+
+  if (y === 20) {
+    doc.text("No data available", 20, y);
+  }
+
+  doc.save("Health_Report.pdf");
+}
+
+// INIT
+loadHistory();
+
+</script>
+
+</body>
+</html>
